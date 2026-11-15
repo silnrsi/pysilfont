@@ -330,10 +330,10 @@ def silfonts_repo_is_ofl_faq_present_and_current(family_directory):
     else:
         with open(faq_file, 'r', encoding='utf-8') as file:
             data = file.read()
-            if "Version 1.1-update7" not in data:
+            if "Version 1.1-update8" not in data:
                 yield WARN, Message(
                     "OFL-FAQ-old",
-                    "The OFL-FAQ file is not the most current version, get the latest 1.1-update7 from November 2023 from https://openfontlicense.org",
+                    "The OFL-FAQ file is not the most current version, get the latest 1.1-update8 from November 2026 from https://openfontlicense.org",
                     )
             else:
                 yield PASS, Message("ok", "OFL-FAQ.txt is most current version.")
