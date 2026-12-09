@@ -34,7 +34,7 @@ Second line
 Third line
 </string>
   <key>openTypeHeadCreated</key>
-  <string>2025/02/20 20:11:58</string>
+  <string>2026/12/08 20:50:58</string>
   <key>openTypeHheaAscender</key>
   <integer>2100</integer>
   <key>openTypeHheaDescender</key>
@@ -197,8 +197,6 @@ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
   <integer>550</integer>
   <key>postscriptBlueValues</key>
   <array>
-    <integer>-490</integer>
-    <integer>-490</integer>
     <integer>-25</integer>
     <integer>0</integer>
     <integer>1020</integer>
