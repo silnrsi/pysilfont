@@ -54,15 +54,28 @@ In a font project with multiple UFO fonts in the same folder, all would use a si
 
 ## lib plist
 
-If, with a UFO font, org.sil.pysilfontparams exists in lib.plist, parameter values held in an array will be processed, eg
-```
+If, with a UFO font, org.sil.pysilfontparams exists in lib.plist, its value is a standard property-list dictionary, eg
+```xml
 <key>org.sil.pysilfontparams</key>
-<array>
-  <indentIncr>\t</indentIncr>  
-  <glifElemOrder>lib,unicode,note,image,guideline,anchor,outline,advance</glifElemOrder>
-</array>
+<dict>
+  <key>indentIncr</key>
+  <string>  </string>
+  <key>glifElemOrder</key>
+  <array>
+    <string>lib</string>
+    <string>unicode</string>
+    <string>note</string>
+    <string>image</string>
+    <string>guideline</string>
+    <string>anchor</string>
+    <string>outline</string>
+    <string>advance</string>
+  </array>
+</dict>
 ```
-Currently only font output parameters can be changed via lib.plist
+Use the appropriate plist value type, such as strings, arrays, integers or booleans.
+The former array syntax with parameter names as XML tags is still read, but is converted to a standard dictionary on output.
+Only output and UFO metadata parameters can be changed via lib.plist. Command-line values take precedence without replacing the values stored in the font.
 
 ## List of parameters
 
