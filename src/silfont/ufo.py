@@ -10,6 +10,7 @@ import sys, os, shutil, filecmp, io, re
 import warnings
 import collections
 import datetime
+import plistlib
 import silfont.core
 import silfont.util as UT
 import silfont.etutil as ETU
@@ -249,19 +250,43 @@ class Ufont(object):
         self.UFOversion = self.metainfo["formatVersion"][1].text
         # Read lib.plist then process pysilfont parameters if present
         libparams = {}
+        legacyparams = False
         if "lib.plist" in self.dtree:
             self.lib = self._readPlist("lib.plist")
             if "org.sil.pysilfontparams" in self.lib:
                 elem = self.lib["org.sil.pysilfontparams"][1]
-                if elem.tag != "array":
-                    logger.log("Invalid parameter XML lib.plist - org.sil.pysilfontparams must be an array", "S")
-                for param in elem:
-                    parn = param.tag
+                if elem.tag == "dict":
+                    plist = ET.Element("plist", version="1.0")
+                    plist.append(elem)
+                    try:
+                        libparams = plistlib.loads(ET.tostring(plist, encoding="utf-8"))
+                    except (ValueError, TypeError):
+                        logger.log("Invalid parameter plist in lib.plist - org.sil.pysilfontparams", "S")
+                elif elem.tag == "array":
+                    legacyparams = True
+                    libparams = {param.tag: param.text for param in elem}
+                else:
+                    logger.log("Invalid parameter XML lib.plist - org.sil.pysilfontparams must be a dict or legacy array", "S")
+                for parn in libparams:
                     if not (parn in params.paramclass) or params.paramclass[parn] not in ("outparams", "ufometadata"):
                         logger.log("lib.plist org.sil.pysilfontparams must only contain outparams or ufometadata values: " + parn + " invalid", "S")
-                    libparams[parn] = param.text
+                    if legacyparams and params.types[parn] is int:
+                        try:
+                            libparams[parn] = int(libparams[parn])
+                        except (ValueError, TypeError):
+                            logger.log("lib.plist parameter " + parn + " must be an integer", "S")
+                    if not legacyparams:
+                        value = libparams[parn]
+                        ptype = params.types[parn]
+                        if type(value) is not ptype:
+                            logger.log("lib.plist parameter " + parn + " must have type " + ptype.__name__, "S")
+                        if ptype is list and (len(value) < 2 or any(type(item) is not params.listtypes[parn] for item in value)):
+                            logger.log("lib.plist parameter " + parn + " has invalid list values", "S")
         # Create font-specific parameter set (with updates from lib.plist)  Prepend names with ufodir to ensure uniqueness if multiple fonts open
         params.addset(ufodir + "lib", "lib.plist in " + ufodir, inputdict=libparams)
+        if legacyparams:
+            values = {parn: params.sets[ufodir + "lib"][parn] for parn in libparams}
+            self.lib.setelem("org.sil.pysilfontparams", ET.fromstring(plistlib.dumps(values, sort_keys=False))[0])
         if "command line" in params.sets:
             params.sets[ufodir + "lib"].updatewith("command line", log=False)  # Command line parameters override lib.plist ones
         copyset = "main" if "main" in params.sets else "default"

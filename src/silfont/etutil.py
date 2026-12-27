@@ -74,9 +74,10 @@ class ETWriter(object) :
                     att = self._protect(att)
                 outstr += ' {}="{}"'.format(k, att)
 
-        if len(base) or (base.text and base.text.strip()) :
+        # Whitespace in plist strings is data, such as indentation parameters.
+        if len(base) or (base.text and (base.text.strip() or tag == "string")) :
             outstr += '>'
-            if base.text and base.text.strip() :
+            if base.text and (base.text.strip() or tag == "string") :
                 if tag not in self.takesCData :
                     t = base.text
                     if self.indentML : t = t.replace('\n', '\n' + indent)
